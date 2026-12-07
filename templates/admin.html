@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block content %}
+<section class="panel"><div class="grid"><div><h1>অর্ডার ও লাইভ চ্যাট</h1><p>লগইন: {{staff}} • একাধিক অপারেটর একই সময়ে কাজ করতে পারবেন</p></div><a class="btn secondary" href="/admin/logout">লগআউট</a></div>
+<div class="admin-contact"><strong>অ্যাডমিন WhatsApp যোগাযোগ</strong><a class="wa-global" href="https://wa.me/8801936722919" target="_blank" rel="noopener">WhatsApp-এ চ্যাট করুন • 01936722919 ↗</a></div>
+<div class="grid"><label>এলাকা<select id="filter"><option value="">সব এলাকা</option>{% for a in areas %}<option>{{a}}</option>{% endfor %}</select></label><label>স্ট্যাটাস<select id="statusfilter"><option value="">সব স্ট্যাটাস</option>{% for s in statuses %}<option>{{s}}</option>{% endfor %}</select></label><label>সার্চ<input id="search" placeholder="নাম / ফোন / অর্ডার"></label></div></section>
+{% for o in orders %}<section class="panel order" data-area="{{o.area}}" data-status="{{o.status}}" data-search="{{(o.customer+' '+o.phone+' '+o.id|string)|lower}}">
+<div class="grid"><div><span class="tag">অর্ডার #{{o.id}}</span><h2>{{o.customer}} <small>{{o.phone}}</small></h2><p><b>{{o.area}}</b> • ডেলিভারি ৳{{o.fee}}</p></div><span class="status" id="status{{o.id}}">{{o.status}}</span></div>
+<p><b>ঠিকানা:</b> {{o.address}}</p><p><b>বাজার:</b><br>{{o.items}}</p><p><b>সময়:</b> {{o.requested_time}} • <b>নোট:</b> {{o.notes or 'নেই'}}</p>
+{% if o.lat and o.lng %}<a target="_blank" href="https://www.google.com/maps?q={{o.lat}},{{o.lng}}">📍 ক্রেতার লোকেশন Google Maps-এ দেখুন</a>{% elif o.location_text %}<a target="_blank" href="https://www.google.com/maps?q={{o.location_text}}">📍 ক্রেতার পিন করা লোকেশন খুলুন</a>{% else %}<p class="muted">ক্রেতা GPS লোকেশন শেয়ার করেননি</p>{% endif %}
+<div class="live" id="loc{{o.id}}">লাইভ লোকেশন: {{o.location_text or 'এখনো শেয়ার হয়নি'}}</div>
+<form method="post" action="/admin/status" class="grid"><input type="hidden" name="order_id" value="{{o.id}}"><select name="status">{% for s in statuses %}<option {% if s==o.status %}selected{% endif %}>{{s}}</option>{% endfor %}</select><button class="secondary">স্ট্যাটাস আপডেট</button></form>
+<div class="chat-title">💬 কাস্টমারের সাথে লাইভ চ্যাট <span class="online">● লাইভ</span> <a class="wa-link" href="https://wa.me/8801936722919" target="_blank" rel="noopener">WhatsApp: 01936722919 ↗</a></div>
+<div class="chat" id="chat{{o.id}}">{% for m in o.messages %}<div class="bubble"><b>{{m.sender}}</b><br>{{m.message}}<small>{{m.created}}</small></div>{% endfor %}</div>
+<form class="adminchat" data-id="{{o.id}}"><input name="message" placeholder="অর্ডার #{{o.id}} এর ক্রেতাকে মেসেজ লিখুন…" required><button class="primary">লাইভ উত্তর পাঠান</button></form>
+<a class="smalllink" href="/order/{{o.token}}" target="_blank">কাস্টমারের অর্ডার/চ্যাট পেজ খুলুন ↗</a></section>{% endfor %}
+<section class="panel"><h1>💬 অর্ডার ছাড়া কাস্টমার লাইভ চ্যাট</h1><p>কাস্টমার বাজার অর্ডার না করেও /live-chat থেকে এখানে মেসেজ করতে পারবেন।</p>
+{% for g in guest_chats %}<div class="guestbox"><h3>চ্যাট #{{g.id}} • {{g.name}} • {{g.phone}}</h3><div class="chat" id="guestbox{{g.id}}">{% for m in g.messages %}<div class="bubble"><b>{{m.sender}}</b><br>{{m.message}}<small>{{m.created}}</small></div>{% endfor %}</div><form class="guestadminchat" data-id="{{g.id}}"><input name="message" placeholder="{{g.name}}-কে উত্তর লিখুন…" required><button class="primary">লাইভ উত্তর</button></form><a target="_blank" href="/live-chat/{{g.token}}">চ্যাট পেজ খুলুন ↗</a></div>{% else %}<p>এখনো কোনো সাধারণ লাইভ চ্যাট শুরু হয়নি।</p>{% endfor %}</section>
+{% if not orders %}<section class="panel center"><h2>এখনো কোনো অর্ডার আসেনি</h2><p>ক্রেতা ওয়েবসাইট থেকে অর্ডার করলে এখানে দেখাবে।</p><a href="/" target="_blank">কাস্টমার সাইট দেখুন</a></section>{% endif %}
+<script>
+const socket=io();socket.emit('join_order',{order_id:0,token:''});
+{% for o in orders %}socket.emit('join_order',{order_id:{{o.id}},token:''});{% endfor %}
+socket.on('guest_new_message',m=>{let box=document.getElementById('guestbox'+m.chat_id);if(box){let d=document.createElement('div');d.className='bubble';d.textContent=m.sender+': '+m.message+' • '+m.created;box.appendChild(d);box.scrollTop=box.scrollHeight}});
+socket.on('new_guest_chat',d=>{alert('নতুন অর্ডারবিহীন চ্যাট এসেছে: '+d.name+' ('+d.phone+')');});
+document.querySelectorAll('.guestadminchat').forEach(f=>f.onsubmit=e=>{e.preventDefault();let v=f.message.value.trim();if(v){socket.emit('guest_chat_message',{chat_id:Number(f.dataset.id),message:v});f.message.value=''}});
+{% for g in guest_chats %}socket.emit('join_guest',{chat_id:{{g.id}},token:''});{% endfor %}
+socket.on('new_message',m=>{let box=document.getElementById('chat'+m.order_id);if(box){let d=document.createElement('div');d.className='bubble';let b=document.createElement('b');b.textContent=m.sender;d.appendChild(b);d.appendChild(document.createElement('br'));d.appendChild(document.createTextNode(m.message));let sm=document.createElement('small');sm.textContent=m.created;d.appendChild(sm);box.appendChild(d);box.scrollTop=box.scrollHeight}});
+socket.on('status_update',d=>{let el=document.getElementById('status'+d.order_id);if(el)el.textContent=d.status});
+socket.on('location_update',d=>{let el=document.getElementById('loc'+d.order_id);if(el){el.textContent='লাইভ লোকেশন: '+d.lat+', '+d.lng;let a=document.createElement('a');a.href='https://www.google.com/maps?q='+d.lat+','+d.lng;a.target='_blank';a.textContent=' ম্যাপে খুলুন';el.appendChild(a)}});
+socket.on('new_order',d=>{alert('নতুন অর্ডার এসেছে: #'+d.order_id+' '+d.customer);});
+document.querySelectorAll('.adminchat').forEach(f=>f.onsubmit=e=>{e.preventDefault();let v=f.message.value.trim();if(v){socket.emit('chat_message',{order_id:Number(f.dataset.id),message:v});f.message.value=''}});
+function filter(){let a=document.getElementById('filter').value,s=document.getElementById('statusfilter').value,q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.order').forEach(x=>x.style.display=(!a||x.dataset.area===a)&&(!s||x.dataset.status===s)&&(!q||x.dataset.search.includes(q))?'':'none')}
+['filter','statusfilter','search'].forEach(id=>document.getElementById(id).addEventListener('input',filter));
+</script>{% endblock %}

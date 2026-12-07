@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<section class="panel"><div class="grid"><div><span class="tag">অর্ডার সফল</span><h1>অর্ডার #{{order.id}}</h1><p>স্ট্যাটাস: <b id="status">{{order.status}}</b></p></div><a class="btn secondary" target="_blank" href="https://www.google.com/maps/search/?api=1&query={{order.lat or ''}},{{order.lng or ''}}">📍 Google Maps</a></div>
+<p><b>নাম:</b> {{order.customer}} • <b>ফোন:</b> {{order.phone}}</p><p><b>এলাকা:</b> {{order.area}} • <b>প্রাথমিক ডেলিভারি:</b> ৳{{order.fee}}</p><p><b>ঠিকানা:</b> {{order.address}}</p><p><b>বাজার:</b><br>{{order.items}}</p><p><b>ডেলিভারি:</b> {{order.requested_time}}</p>
+<div class="customer-wa"><b>WhatsApp যোগাযোগ</b> <a href="https://wa.me/8801936722919" target="_blank" rel="noopener">01936722919 • WhatsApp-এ মেসেজ করুন ↗</a></div><h2>💬 লাইভ চ্যাট</h2><p class="muted">অ্যাডমিন অনলাইনে থাকলে রিয়েল-টাইমে কথা বলতে পারবেন।</p><div id="chat" class="chat">{% for m in messages %}<div class="bubble"><b>{{m.sender}}</b><br>{{m.message}}<small>{{m.created}}</small></div>{% endfor %}</div>
+<form id="chatform"><input id="msg" placeholder="মেসেজ লিখুন…" required><button class="primary">পাঠান</button></form>
+<div class="notice">অর্ডার নম্বর ও এই পেজের লিংক সংরক্ষণ করুন। ক্রেতার লাইভ GPS লোকেশন চালু করতে এই পেজ থেকে অনুমতি দিতে হবে।</div><button class="secondary" onclick="shareLive()">📍 লাইভ লোকেশন শেয়ার শুরু/বন্ধ</button><p id="gps"></p></section>
+<script>
+const socket=io(),oid={{order.id}},token={{token|tojson}};socket.emit('join_order',{order_id:oid,token});
+socket.on('new_message',m=>{if(m.order_id!==oid)return;let d=document.createElement('div');d.className='bubble';d.textContent=m.sender+': '+m.message+' • '+m.created;document.getElementById('chat').appendChild(d);d.scrollIntoView({behavior:'smooth'})});
+socket.on('status_update',d=>{if(d.order_id===oid)document.getElementById('status').textContent=d.status});
+document.getElementById('chatform').onsubmit=e=>{e.preventDefault();let v=document.getElementById('msg').value.trim();if(v){socket.emit('chat_message',{order_id:oid,token,sender:'ক্রেতা',message:v});document.getElementById('msg').value=''}};
+let watch=null;function shareLive(){let p=document.getElementById('gps');if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;p.textContent='লাইভ লোকেশন শেয়ার বন্ধ';return}
+if(!navigator.geolocation){p.textContent='GPS সমর্থন নেই';return}p.textContent='লোকেশন অনুমতি দিন…';watch=navigator.geolocation.watchPosition(pos=>{let lat=pos.coords.latitude,lng=pos.coords.longitude;
+fetch('/customer-location/'+token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat,lng,text:'ক্রেতার লাইভ লোকেশন'})});p.textContent='লাইভ লোকেশন শেয়ার হচ্ছে';},err=>p.textContent='GPS সমস্যা: '+err.message,{enableHighAccuracy:true,maximumAge:5000})}
+</script>{% endblock %}

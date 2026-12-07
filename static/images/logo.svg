@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-labelledby="title desc">
+<title id="title">ঘরে বসে বাজার</title><desc id="desc">House and shopping cart logo</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#18d64a"/><stop offset="1" stop-color="#087a2c"/></linearGradient></defs>
+<rect width="640" height="220" rx="28" fill="#06150b"/>
+<path d="M45 103 L145 25 L245 103" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M78 91 V190 H210 V91" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+<path d="M104 125 H188 L178 171 H119 Z" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+<path d="M96 116 H111 L121 169" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+<circle cx="132" cy="185" r="9" fill="#f5a623"/><circle cx="178" cy="185" r="9" fill="#f5a623"/>
+<path d="M35 202 Q150 218 270 188" fill="none" stroke="#f5a623" stroke-width="9" stroke-linecap="round"/>
+<text x="285" y="100" font-size="52" font-weight="bold" fill="#fff" font-family="Noto Sans Bengali, sans-serif">ঘরে বসে</text>
+<text x="285" y="165" font-size="64" font-weight="bold" fill="#19dc4b" font-family="Noto Sans Bengali, sans-serif">বাজার</text>
+<text x="290" y="198" font-size="18" fill="#d8e7dc" font-family="Noto Sans Bengali, sans-serif">আপনার বাজার, এখন ঘরের মাঝে</text>
+</svg>

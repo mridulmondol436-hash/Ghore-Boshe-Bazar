@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block content %}<section class="panel"><h2>অর্ডার করার আগে কথা বলুন</h2><p>কোনো অর্ডার না করেও অ্যাডমিনের সাথে লাইভ চ্যাট করতে পারবেন।</p><a class="btn primary" href="/live-chat">💬 অর্ডার ছাড়া লাইভ চ্যাট</a></section>
+<section class="panel app-download"><h2>📱 Android অ্যাপ ডাউনলোড</h2><p>ফোনে অ্যাপ ইনস্টল করে ব্যবহার করতে চান? অ্যাপ ডাউনলোড পেজে যান।</p><a class="btn primary" href="/download">অ্যাপ ডাউনলোড →</a></section>\n<section class="hero"><div><span class="tag">রাজশাহীতে বাজার ডেলিভারি</span><h1>আপনার যা দরকার,<br><em>আমরাই বাজার করে দেব।</em></h1><p>কাঁচা সবজি, চাল-ডাল, মাছ-মাংস, রান্নার সব উপকরণ—লিখে অর্ডার করুন। বাজারের দাম নিশ্চিত করে আমরা বাসায় পৌঁছে দেব।</p></div><div class="hero-art">🥬<br>🧅 🥕 🍅<br>🛍️</div></section>
+<section class="panel"><h2>📝 বাজার অর্ডার করুন</h2><p class="muted">পণ্যের নির্দিষ্ট ক্যাটালগ লাগবে না। আপনার বাজারের তালিকা লিখুন।</p>
+<form action="/place-order" method="post">
+<div class="grid"><label>আপনার নাম<input name="customer" required placeholder="নাম"></label><label>মোবাইল নম্বর<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label></div>
+<div class="grid"><label>এলাকা<select name="area" id="area" required>{% for a in areas %}<option>{{a}}</option>{% endfor %}</select></label><label>প্রাথমিক ডেলিভারি চার্জ<input id="fee" readonly value="৳{{fees[areas[0]]}}"></label></div>
+<label>ঠিকানা / বাসার বিবরণ<textarea name="address" id="address" rows="3" required placeholder="বাড়ি, রোড, ফ্ল্যাট, পরিচিত ল্যান্ডমার্ক লিখুন"></textarea></label>
+<label>বাড়ির লোকেশন পিন (ঐচ্ছিক)<div class="grid"><button type="button" class="secondary" onclick="getLocation()">📍 আমার বর্তমান লোকেশন নিন</button><a class="secondary btn" id="maplink" target="_blank" href="https://maps.google.com">Google Maps-এ খুলুন</a></div><small id="locmsg">লোকেশন শেয়ার করতে অনুমতি দিতে হবে। চাইলে ঠিকানা লিখেও অর্ডার করা যাবে।</small><input type="hidden" name="location_text" id="location_text"></label>
+<label>কী কী বাজার লাগবে?<textarea name="items" rows="5" required placeholder="যেমন: আলু ২ কেজি, পেঁয়াজ ১ কেজি, টমেটো, কাঁচামরিচ, ডিম ১২টি, মুরগি ১ কেজি, চাল ৫ কেজি"></textarea></label>
+<div class="grid"><label>ডেলিভারি সময়<select name="requested_time"><option>যত দ্রুত সম্ভব (ফোনে নিশ্চিত হবে)</option><option>আজ রাত</option><option>আগামীকাল সকাল</option><option>আগামীকাল দুপুর</option><option>আমার পছন্দের সময়</option></select></label><label>বাজেট / বিকল্প / নোট<textarea name="notes" rows="2" placeholder="বাজেট, পছন্দ বা নির্দেশনা"></textarea></label></div>
+<div class="notice">পণ্যের দাম লাইভ বাজারদর হিসেবে অটো-নিশ্চিত নয়। অ্যাডমিন আপনার অর্ডারের দাম ও সময় চ্যাটে নিশ্চিত করবেন। চার্জ প্রাথমিক—এলাকা/দূরত্ব অনুযায়ী পরিবর্তন হতে পারে।</div><button class="primary" type="submit">অর্ডার পাঠান →</button></form></section>
+<section class="features"><div>🥦 <b>যেকোনো বাজার</b><small>কোনো নির্দিষ্ট পণ্যের তালিকা নেই</small></div><div>💬 <b>লাইভ চ্যাট</b><small>ক্রেতা ও একাধিক অ্যাডমিন</small></div><div>📍 <b>লোকেশন ও ম্যাপ</b><small>ঠিকানা, GPS ও Google Maps</small></div></section>
+<section class="panel center"><h3>অ্যাডমিন প্যানেল</h3><a href="/admin/login">অ্যাডমিন লগইন →</a></section>
+<script>
+const fees={{fees|tojson}};
+document.getElementById('area').addEventListener('change',e=>document.getElementById('fee').value='৳'+fees[e.target.value]);
+function getLocation(){const m=document.getElementById('locmsg'); if(!navigator.geolocation){m.textContent='এই ব্রাউজারে GPS নেই';return}
+m.textContent='লোকেশন নেওয়া হচ্ছে…';navigator.geolocation.getCurrentPosition(p=>{let lat=p.coords.latitude,lng=p.coords.longitude;
+document.getElementById('location_text').value=lat+','+lng;
+document.getElementById('maplink').href='https://www.google.com/maps?q='+lat+','+lng;
+document.getElementById('address').value+='\\nGPS: '+lat+','+lng;
+m.textContent='লোকেশন নেওয়া হয়েছে। Google Maps লিংক প্রস্তুত।'},e=>m.textContent='লোকেশন নেওয়া যায়নি: '+e.message,{enableHighAccuracy:true,timeout:15000})}
+</script>{% endblock %}

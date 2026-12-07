@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<section class="panel center">
+<h1>📱 ঘরে বসে বাজার Android অ্যাপ</h1>
+<p>অ্যাপটি ইনস্টল করলে এটি অনলাইন ঘরে বসে বাজার ওয়েবসাইটের সঙ্গে যুক্ত হবে। ইন্টারনেট সংযোগ প্রয়োজন।</p>
+{% if apk_url %}
+<a class="btn primary" href="{{apk_url}}">⬇ Android APK ডাউনলোড করুন</a>
+<p class="muted">ডাউনলোডের পর APK ফাইল খুলে Install চাপুন। ফোনে অনুমতি চাইলে এই ফাইলের জন্য Install unknown apps অনুমতি দিন। শুধুমাত্র আমাদের যাচাইকৃত APK ইনস্টল করুন।</p>
+{% else %}
+<div class="notice"><b>APK এখনো প্রকাশ করা হয়নি।</b><br>ওয়েবসাইটটি অনলাইনে Deploy করে Android APK build ও Release করার পর এখানে ডাউনলোড বাটন সক্রিয় হবে। আপাতত ওয়েবসাইটটি সরাসরি ব্যবহার করুন।</div>
+<a class="btn secondary" href="/">ওয়েবসাইট ব্যবহার করুন</a>
+{% endif %}
+</section>{% endblock %}
